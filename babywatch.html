@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f5f2">
+<title>BabyWatch — Babá eletrônica</title>
+<style>
+:root{--ink:#302b35;--muted:#77717c;--pink:#d9829d;--pink2:#f8e7ed;--line:#eee5e8;--bg:#fbf8f6;--green:#32866a;--red:#b94c55}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff9f7,var(--bg));color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 48px}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 24px}.logo{width:48px;height:48px;border-radius:16px;background:var(--pink2);display:grid;place-items:center;font-size:25px}.brand h1{font-size:23px;margin:0;letter-spacing:-.5px}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 8px 30px #49303a08}
+h2{font-size:18px;margin:0 0 8px}p{margin:8px 0;color:var(--muted)}.small{font-size:13px}.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.role{border:1px solid var(--line);border-radius:17px;padding:15px;background:#fff;text-align:left;color:var(--ink);cursor:pointer}.role strong{display:block;margin:5px 0}.role span{font-size:13px;color:var(--muted)}.role.active{border:2px solid var(--pink);background:#fff9fb;padding:14px}
+button{border:0;border-radius:14px;padding:13px 16px;font-weight:650;font-size:15px;cursor:pointer;background:var(--pink);color:#fff;width:100%;margin-top:10px}button.secondary{background:#f4eef0;color:var(--ink);border:1px solid var(--line)}button.danger{background:#fff0f0;color:var(--red);border:1px solid #f2d6d8}button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-weight:650;font-size:14px;margin:14px 0 7px}textarea{width:100%;min-height:115px;border:1px solid #e5dce0;border-radius:13px;padding:12px;font:12px ui-monospace,monospace;resize:vertical;color:#39333b;background:#fff}input{accent-color:var(--pink)}
+video{width:100%;background:#211e23;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-top:12px}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:12px}.dot{width:9px;height:9px;border-radius:50%;background:#aaa}.dot.good{background:var(--green)}.dot.bad{background:var(--red)}
+.hidden{display:none!important}.notice{background:#fff8e9;border:1px solid #f0e2bf;border-radius:14px;padding:13px;color:#715c31;font-size:13px;margin-top:14px}.safe{background:#f1f8f4;border:1px solid #dceee3;border-radius:14px;padding:13px;color:#426b53;font-size:13px;margin-top:12px}
+.steps{padding-left:20px;color:var(--muted);font-size:14px}.steps li{margin:6px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}
+@media(max-width:440px){main{padding:16px 12px 36px}.card{padding:16px}.roles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <header class="brand"><div class="logo">♡</div><div><h1>BabyWatch</h1><p>Um cantinho de cuidado, com conexão privada</p></div></header>
+
+  <section class="card">
+    <h2>Como você vai usar este celular?</h2>
+    <p>Escolha a função deste aparelho. O outro celular deverá escolher a função oposta.</p>
+    <div class="roles">
+      <button class="role active" id="chooseCamera" type="button">📷 <strong>Celular da câmera</strong><span>Fica no ambiente, com vídeo e áudio autorizados.</span></button>
+      <button class="role" id="chooseMonitor" type="button">📱 <strong>Meu monitor</strong><span>Recebe o vídeo e o som ao vivo.</span></button>
+    </div>
+  </section>
+
+  <section class="card" id="cameraPanel">
+    <h2>📷 Celular da câmera</h2>
+    <p>Deixe este aparelho em um local firme, com a câmera visível. A tela mostrará quando a transmissão estiver ativa.</p>
+    <video id="localVideo" autoplay muted playsinline></video>
+    <div class="status"><span class="dot" id="cameraDot"></span><span id="cameraStatus">Câmera ainda não iniciada</span></div>
+    <button id="startCamera">Ativar câmera e microfone</button>
+    <button class="secondary" id="makeOffer" disabled>Gerar código de conexão</button>
+    <label for="answerCode">Código recebido do celular monitor</label>
+    <textarea id="answerCode" placeholder="Cole aqui o código de resposta gerado no outro celular"></textarea>
+    <button id="applyAnswer" class="secondary" disabled>Conectar ao monitor</button>
+    <button id="stopCamera" class="danger" disabled>Parar câmera e microfone</button>
+    <div class="safe">A câmera e o microfone só começam depois de tocar no botão e conceder as permissões do navegador.</div>
+  </section>
+
+  <section class="card hidden" id="monitorPanel">
+    <h2>📱 Seu monitor</h2>
+    <p>Depois de receber o código do celular da câmera, cole-o abaixo para iniciar o pareamento.</p>
+    <video id="remoteVideo" autoplay playsinline controls></video>
+    <div class="status"><span class="dot" id="monitorDot"></span><span id="monitorStatus">Aguardando código da câmera</span></div>
+    <label for="offerCode">Código recebido do celular da câmera</label>
+    <textarea id="offerCode" placeholder="Cole aqui o código de conexão gerado no celular da câmera"></textarea>
+    <button id="makeAnswer">Gerar resposta de conexão</button>
+    <label for="generatedAnswer">Envie este código de volta ao celular da câmera</label>
+    <textarea id="generatedAnswer" readonly placeholder="A resposta aparecerá aqui"></textarea>
+    <button class="secondary" id="copyAnswer" disabled>Copiar código de resposta</button>
+    <button class="danger" id="stopMonitor" disabled>Encerrar monitoramento</button>
+  </section>
+
+  <section class="card">
+    <h2>Como conectar os dois celulares</h2>
+    <ol class="steps">
+      <li>Abra este mesmo arquivo/site nos dois celulares, usando Chrome e uma conexão HTTPS.</li>
+      <li>No primeiro, escolha “Celular da câmera”, permita câmera e microfone e gere o código.</li>
+      <li>Copie o código para o segundo celular, que deve estar em “Meu monitor”.</li>
+      <li>No monitor, gere a resposta e envie o código de volta para o celular da câmera.</li>
+      <li>No celular da câmera, cole a resposta e toque em “Conectar ao monitor”.</li>
+    </ol>
+    <div class="notice"><strong>Importante:</strong> esta versão faz a conexão direta entre os aparelhos e usa um servidor público de descoberta de rede. Pode não conectar em algumas redes. Não substitui uma babá presencial, não envia alertas se a conexão cair e não deve ser a única forma de supervisão de uma criança.</div>
+  </section>
+  <div class="footer">BabyWatch • Protótipo gratuito • Não grava nem armazena o vídeo</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let role='camera',pc=null,stream=null;
+const rtcConfig={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+function status(which,msg,kind=''){ $(which+'Status').textContent=msg; $(which+'Dot').className='dot '+kind; }
+function selectRole(r){role=r;$('cameraPanel').classList.toggle('hidden',r!=='camera');$('monitorPanel').classList.toggle('hidden',r!=='monitor');$('chooseCamera').classList.toggle('active',r==='camera');$('chooseMonitor').classList.toggle('active',r==='monitor');}
+$('chooseCamera').onclick=()=>selectRole('camera');$('chooseMonitor').onclick=()=>selectRole('monitor');
+function newPeer(){if(pc)pc.close();pc=new RTCPeerConnection(rtcConfig);pc.onconnectionstatechange=()=>{let s=pc.connectionState; if(s==='connected'){status(role==='camera'?'camera':'monitor','Conectado • transmissão ao vivo','good');}else if(s==='disconnected'||s==='failed'||s==='closed'){status(role==='camera'?'camera':'monitor','Conexão encerrada ou instável','bad');}};pc.ontrack=e=>{$('remoteVideo').srcObject=e.streams[0];status('monitor','Recebendo vídeo e áudio ao vivo','good');$('stopMonitor').disabled=false;};return pc;}
+function waitIce(p){return new Promise((resolve,reject)=>{if(p.iceGatheringState==='complete')return resolve();let timer=setTimeout(()=>reject(new Error('A rede demorou para preparar a conexão. Tente novamente.')),25000);function check(){if(p.iceGatheringState==='complete'){clearTimeout(timer);p.removeEventListener('icegatheringstatechange',check);resolve();}}p.addEventListener('icegatheringstatechange',check);});}
+function encode(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary);}
+function decode(str){const binary=atob(str.trim());const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes));}
+async function copy(text){try{await navigator.clipboard.writeText(text);alert('Código copiado!');}catch(e){alert('Não foi possível copiar automaticamente. Selecione e copie o código.');}}
+$('startCamera').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Abra em um navegador compatível usando HTTPS.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true});$('localVideo').srcObject=stream;$('makeOffer').disabled=false;$('stopCamera').disabled=false;$('startCamera').disabled=true;status('camera','Câmera e microfone ativos neste aparelho','good');}catch(e){alert('Não foi possível ativar câmera/microfone: '+e.message);}};
+$('makeOffer').onclick=async()=>{try{const p=newPeer();stream.getTracks().forEach(t=>p.addTrack(t,stream));const offer=await p.createOffer();await p.setLocalDescription(offer);status('camera','Preparando código de conexão…');await waitIce(p);$('offerCode').value=encode(p.localDescription);await copy($('offerCode').value);$('applyAnswer').disabled=false;status('camera','Código pronto. Envie-o ao celular monitor.');}catch(e){alert(e.message);}};
+$('makeAnswer').onclick=async()=>{try{const p=newPeer();const offer=decode($('offerCode').value);await p.setRemoteDescription(offer);const answer=await p.createAnswer();await p.setLocalDescription(answer);status('monitor','Preparando resposta de conexão…');await waitIce(p);$('generatedAnswer').value=encode(p.localDescription);$('copyAnswer').disabled=false;$('stopMonitor').disabled=false;await copy($('generatedAnswer').value);status('monitor','Resposta pronta. Envie-a ao celular da câmera.');}catch(e){alert('Confira o código recebido. '+e.message);}};
+$('copyAnswer').onclick=()=>copy($('generatedAnswer').value);
+$('applyAnswer').onclick=async()=>{try{if(!pc)throw new Error('Gere primeiro o código de conexão.');await pc.setRemoteDescription(decode($('answerCode').value));status('camera','Resposta recebida. Conectando…');}catch(e){alert('Confira o código de resposta. '+e.message);}};
+function stopAll(){if(pc){pc.close();pc=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$('localVideo').srcObject=null;$('remoteVideo').srcObject=null;$('startCamera').disabled=false;$('makeOffer').disabled=true;$('applyAnswer').disabled=true;$('stopCamera').disabled=true;$('stopMonitor').disabled=true;$('copyAnswer').disabled=true;status(role==='camera'?'camera':'monitor','Transmissão encerrada');}
+$('stopCamera').onclick=stopAll;$('stopMonitor').onclick=stopAll;
+if(!window.isSecureContext){document.querySelector('.notice').textContent+=' Para acessar câmera e microfone, o site precisa estar publicado em HTTPS (ou aberto em localhost).';}
+</script>
+</body>
+</html>
